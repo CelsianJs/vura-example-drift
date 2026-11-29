@@ -69,18 +69,31 @@ test('real disposable PostgreSQL: HTTP ownership, CSRF, versions, atomic audit a
   const streamRequest=new Request(app.base+'/api/events',{headers:{cookie:b.cookie},signal:signal.signal});
   const response=await events(streamRequest);assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');
   const reader=response.body.getReader(),decoder=new TextDecoder();
-  const first=decoder.decode((await reader.read()).value);assert.match(first,/event: snapshot/);
-  assert.equal(JSON.parse(first.split('data: ')[1]).activity.length,0);
-  const target=(await snapshot(b)).items[0],next=fields[key].find(v=>v!==target[key]);
-  await store.mutate(bSession,target.id,{expectedVersion:1,[key]:next});
-  let event = '';
-  while (!event.includes('event: snapshot')) {
-    const { done, value } = await reader.read();
-    assert.equal(done, false, 'SSE stream closed before the committed snapshot');
-    event = decoder.decode(value);
+  async function nextSnapshot() {
+    while (true) {
+      const { done, value } = await reader.read();
+      assert.equal(done, false, 'SSE stream closed before the committed snapshot');
+      const chunk = decoder.decode(value);
+      if (chunk.startsWith('event: snapshot')) return JSON.parse(chunk.split('data: ')[1]);
+      assert.match(chunk, /^: heartbeat/);
+    }
   }
-  assert.equal(JSON.parse(event.split('data: ')[1]).items.find(i=>i.id===target.id).version,2);
-  signal.abort();await reader.cancel();
+  try {
+    const first = await nextSnapshot();
+    assert.equal(first.activity.length, 0);
+    const target = first.items[0];
+    const next = fields[key].find(value => value !== target[key]);
+    // Consume heartbeats during the DB write, as a connected EventSource would.
+    // A reader that stops draining is intentionally disconnected by the producer.
+    const [updated] = await Promise.all([
+      nextSnapshot(),
+      store.mutate(bSession, target.id, { expectedVersion: 1, [key]: next }),
+    ]);
+    assert.equal(updated.items.find(item => item.id === target.id).version, 2);
+  } finally {
+    signal.abort();
+    await reader.cancel();
+  }
   const limitEvents=createEvents(()=>store,1000,10000);
   const streams=[];for(let i=0;i<4;i++)streams.push(await limitEvents(new Request(app.base+'/api/events',{headers:{cookie:b.cookie}})));
   assert.equal((await limitEvents(new Request(app.base+'/api/events',{headers:{cookie:b.cookie}}))).status,429);
