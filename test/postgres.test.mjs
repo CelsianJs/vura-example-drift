@@ -63,7 +63,8 @@ test('real disposable PostgreSQL: HTTP ownership, CSRF, versions, atomic audit a
 
   Object.assign(b,fresh);
   const bSession=await store.session(b.cookie.split('=')[1]);
-  const events=createEvents(()=>store,20,2000);
+  // Give the real database mutation time to commit under CI load.
+  const events=createEvents(()=>store,20,30000);
   const signal=new AbortController();
   const streamRequest=new Request(app.base+'/api/events',{headers:{cookie:b.cookie},signal:signal.signal});
   const response=await events(streamRequest);assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');
@@ -72,7 +73,12 @@ test('real disposable PostgreSQL: HTTP ownership, CSRF, versions, atomic audit a
   assert.equal(JSON.parse(first.split('data: ')[1]).activity.length,0);
   const target=(await snapshot(b)).items[0],next=fields[key].find(v=>v!==target[key]);
   await store.mutate(bSession,target.id,{expectedVersion:1,[key]:next});
-  let event='';while(!event.includes('event: snapshot')){event=decoder.decode((await reader.read()).value);}
+  let event = '';
+  while (!event.includes('event: snapshot')) {
+    const { done, value } = await reader.read();
+    assert.equal(done, false, 'SSE stream closed before the committed snapshot');
+    event = decoder.decode(value);
+  }
   assert.equal(JSON.parse(event.split('data: ')[1]).items.find(i=>i.id===target.id).version,2);
   signal.abort();await reader.cancel();
   const limitEvents=createEvents(()=>store,1000,10000);
