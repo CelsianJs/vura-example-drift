@@ -54,6 +54,6 @@ npm run deploy
 npm run deploy:prod
 ```
 
-Platform CLI0.3.0 is pinned separately from Vura0.8.3. Hot previews may reject requests; mixed preview promotion is not certified. Hosted success needs real Neon transport, production browser writes/isolation and provider replacement/redeploy persistence proof. No deployed backend is claimed by local checks.
+Platform CLI0.3.0 is pinned separately from Vura0.10.0. Hot previews may reject requests; mixed preview promotion is not certified. Hosted success needs real Neon transport, production browser writes/isolation and provider replacement/redeploy persistence proof. No deployed backend is claimed by local checks.
 
 No accounts/passwords, shared anonymous workspace, uploads, payments, arbitrary tasks or infrastructure controls. Source/style sync seams are public/styles.css, src/client/App.jsx and preserved src/lib/fixtures.js. Concurrent original-starter changes can be selectively ported without replacing storage/security.
