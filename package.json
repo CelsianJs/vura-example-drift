@@ -22,16 +22,16 @@
     "deploy:prod": "npm run build && vura-platform deploy --prod"
   },
   "dependencies": {
-    "@celsian/vura-core": "0.8.3",
-    "@celsian/core": "0.6.5",
+    "@celsian/core": "0.6.9",
+    "@celsian/vura-core": "0.10.0",
     "@neondatabase/serverless": "1.1.0",
-    "what-framework": "0.13.10"
+    "what-framework": "0.15.1"
   },
   "devDependencies": {
-    "@celsian/vura-cli": "0.8.3",
+    "@celsian/vura-cli": "0.10.0",
     "@types/node": "22.10.0",
-    "typescript": "5.7.3",
     "playwright": "1.63.0",
+    "typescript": "5.7.3",
     "vura-platform": "0.3.0"
   }
 }

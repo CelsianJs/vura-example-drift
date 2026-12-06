@@ -53,7 +53,7 @@ Concrete, truthful, compact. Always label fixtures synthetic. 'Private workspace
 
 ## Implementation constraints
 
-What 0.13.10, Vura 0.8.3, Celsian 0.6.5; no React or new design system. Client signals track server snapshots. No localStorage persistence or fabricated database success. Browser/HTTP tests and desktop/mobile screenshots are expected.
+What 0.15.1, Vura 0.10.0, Celsian 0.6.9; no React or new design system. Client signals track server snapshots. No localStorage persistence or fabricated database success. Browser/HTTP tests and desktop/mobile screenshots are expected.
 
 ## Open questions
 
